@@ -1,13 +1,14 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
+[RequireComponent(typeof(PlayerInput))]
 public class PlayerMovementController : MonoBehaviour
 {
     [SerializeField]
     CharacterController controller;
 
-    [SerializeField]
     Camera mainCam;
 
     [Header("Movement Variables")]
@@ -19,7 +20,6 @@ public class PlayerMovementController : MonoBehaviour
     Vector3 velocity;
 
     PlayerInput playerInput;
-    InputManager inputManager;
 
     float pitch = 0f;
     
@@ -27,11 +27,16 @@ public class PlayerMovementController : MonoBehaviour
     public bool isGrounded = true;
     public LayerMask GroundLayers;
 
+    private void Awake()
+    {
+        mainCam = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<Camera>();
+        Cursor.lockState = CursorLockMode.Locked;
+    }
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         playerInput = GetComponent<PlayerInput>();
-        inputManager = GetComponent<InputManager>();
     }
 
     // Update is called once per frame
@@ -47,17 +52,6 @@ public class PlayerMovementController : MonoBehaviour
         Look();
     }
 
-    private void OnDrawGizmos()
-    {
-        // GravityCheck gizmo
-        Vector3 spherePosition = new(transform.position.x, transform.position.y - 8f, transform.position.z);
-        
-        if (isGrounded) Gizmos.color = Color.green;
-        else Gizmos.color = Color.red;
-
-        Gizmos.DrawSphere(spherePosition, controller.radius);
-    }
-
     void Jump()
     {
         if (isGrounded)
@@ -67,7 +61,7 @@ public class PlayerMovementController : MonoBehaviour
                 velocity.y = -1f;
             }
 
-            if (inputManager.isJumping)
+            if (InputManager.instance.isJumping)
             {
                 velocity.y = Mathf.Sqrt(JumpHeight * -2f * Physics.gravity.y);
             }
@@ -76,7 +70,7 @@ public class PlayerMovementController : MonoBehaviour
         {
             velocity.y += Physics.gravity.y * Time.deltaTime;
 
-            inputManager.isJumping = false;
+            InputManager.instance.isJumping = false;
         }
     }
 
@@ -88,21 +82,33 @@ public class PlayerMovementController : MonoBehaviour
 
     void Move()
     { 
-        Vector3 inputDirection = new Vector3(inputManager.moveInput.x, 0f, inputManager.moveInput.y).normalized;    
+        Vector3 inputDirection = new Vector3(InputManager.instance.moveInput.x, 0f, InputManager.instance.moveInput.y).normalized;    
 
         Vector3 moveDirection = transform.right * inputDirection.x + transform.forward * inputDirection.z;
 
-        float speed = inputManager.isSprinting ? SprintSpeed : MoveSpeed;
+        float speed = InputManager.instance.isSprinting ? SprintSpeed : MoveSpeed;
         
         controller.Move((speed * Time.deltaTime) * moveDirection + (velocity * Time.deltaTime));
     }
 
     private void Look()
     {
-        pitch -= inputManager.lookInput.y * RotationSpeed * 1f;
+        pitch -= InputManager.instance.lookInput.y * RotationSpeed * 1f;
         pitch = Mathf.Clamp(pitch, -89f, 89f);
 
         mainCam.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
-        transform.Rotate(Vector3.up * (inputManager.lookInput.x * RotationSpeed * 1f));
+        transform.Rotate(Vector3.up * (InputManager.instance.lookInput.x * RotationSpeed * 1f));
     }
+
+    private void OnDrawGizmos()
+    {
+        // GravityCheck gizmo
+        Vector3 spherePosition = new(transform.position.x, transform.position.y - 0.8f, transform.position.z);
+
+        if (isGrounded) Gizmos.color = Color.green;
+        else Gizmos.color = Color.red;
+
+        Gizmos.DrawSphere(spherePosition, controller.radius);
+    }
+
 }
