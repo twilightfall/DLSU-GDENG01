@@ -13,5 +13,9 @@ MonoBehaviour:
   m_Name: TPHowTo
   m_EditorClassIdentifier: Assembly-CSharp::TerminalData
   HeaderText: 'Level 1: Teleporters!'
-  BodyText: Find your way out of this maze! The numbers on the doors tell you how
-    far you warp. Maybe you'll find something good in here too!
+  BodyText: 'Find your way out of this maze! The numbers on the doors tell you how
+    far you warp. Maybe you''ll find something good in here too!
+
+
+    Go through
+    any portal to start.'

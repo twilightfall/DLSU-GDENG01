@@ -3,12 +3,13 @@ using UnityEngine.InputSystem;
 
 public class TeleporterTrigger : MonoBehaviour
 {
-    [SerializeField] TeleporterRoom Room;
+    [SerializeField] Vector2Int TargetRoomCoordinates;
     [SerializeField] Transform target;
 
     public void SetTarget(TeleporterRoom targetRoom)
     {
         target = targetRoom.GetSpawnPoint();
+        TargetRoomCoordinates = targetRoom.RoomCoordinates;
     }
 
     private void OnTriggerEnter(Collider other)
